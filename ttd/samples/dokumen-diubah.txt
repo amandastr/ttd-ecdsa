@@ -1,0 +1,2 @@
+Dokumen contoh untuk pengujian tanda tangan digital.
+Nilai kontrak: Rp 10.000.001

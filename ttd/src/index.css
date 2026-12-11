@@ -1,0 +1,13 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+@layer base {
+  body {
+    @apply font-sans text-slate-900;
+    background-color: #dff3fb;
+  }
+  input[type='text'], input:not([type]), textarea, select { @apply rounded-lg border border-slate-300 bg-white text-slate-900; }
+  input:focus-visible, textarea:focus-visible, select:focus-visible { @apply outline outline-2 outline-offset-1 outline-royal; }
+  input[type='radio'] { accent-color: #168b81; }
+}
+@media (prefers-reduced-motion: reduce) { .animate-stamp { animation: none !important; } }

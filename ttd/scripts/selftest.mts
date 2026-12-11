@@ -1,0 +1,14 @@
+import * as c from '../src/utils/cryptoUtils';
+const enc = (s: string) => new TextEncoder().encode(s).buffer as ArrayBuffer;
+const a = await c.generateKeyPair(), m = await c.generateKeyPair();
+const doc = enc('Nilai kontrak: Rp 10.000.000'), bad = enc('Nilai kontrak: Rp 10.000.001');
+const pa = await c.loadPrivateKey(a.privPem), pj = await c.loadPrivateKey(JSON.stringify(a.privJwk));
+const raw = await c.signData(pa.key, doc);
+const sf = c.buildSigFile('Alice', 'd.txt', raw, pa.pub);
+const parsed = c.parseSigFile(JSON.stringify(sf));
+const pubPem = await c.loadPublicKey(a.pub.pem), pubJwk = await c.loadPublicKey(JSON.stringify(a.pub.jwk)), pubSig = await c.loadPublicKey(JSON.stringify(sf));
+console.log('PEM/JWK konsisten:', pubPem.fp === pubJwk.fp && pubJwk.fp === pj.pub.fp && pubSig.fp === pa.pub.fp);
+console.log('1 valid       :', await c.verifyData(pubPem.key, doc, parsed.raw));
+console.log('2 dimodifikasi:', await c.verifyData(pubPem.key, bad, parsed.raw), 'bit beda', c.bitDiff(c.toHex(await c.sha256(doc)), c.toHex(await c.sha256(bad))), '/256');
+console.log('3 kunci salah :', await c.verifyData((await c.loadPublicKey(m.pub.pem)).key, doc, parsed.raw));
+console.log('rentang r,s   :', c.inRange(sf.signature.r, sf.signature.s), 'panjang raw', parsed.raw.length);
